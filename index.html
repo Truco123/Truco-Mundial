@@ -299,20 +299,7 @@ function llave(LK='Mundial'){const r={};for(const[k,l,m]of LOG)if(k==LK&&!/^(Gru
  if(PEND?.key==LK&&!/Grupos|Fase/.test(PEND.l)){const l=PEND.l.split(': ')[1];(r[l]=r[l]||[]).push([me,'',PEND.o,''])}
  return Object.keys(r).length?`<h2>Llave</h2><div class="llave">${Object.entries(r).map(([l,ms])=>`<div><b>${l}</b>${ms.map(([a,x,b,y])=>{if(x==='')return`<div class="gbox">Próximo:<br>${F(a)}<br>vs ${F(b)}</div>`;const[w,p,q,z]=x>y?[a,x,b,y]:[b,y,a,x];return`<div class="gbox"><b>${F(w)}</b> ${p}<br>eliminó a<br><s>${F(q)}</s> ${z}</div>`}).join('')}</div>`).join('')}</div>`:''}
 // ===== Online (base compartida de la página) =====
-let DB,unsub,ROOM,SEEN,Q0=Promise.resolve();
-const hash=s=>[...s].reduce((h,c)=>Math.imul(h,31)+c.charCodeAt(0)|0,7),msg=t=>{const e=$('#msg');if(e)e.textContent=t};
-async function conectar(){const code=$('#sala').value.trim().toLowerCase().replace(/[^a-z0-9]/g,''),pass=$('#clave').value;if(!code||!pass){msg('Completá sala y contraseña.');return}
- msg('Conectando…');DB=DB||await window.claude?.use('db');if(!DB){msg('El online no está disponible en esta vista. Iniciá sesión y abrí el juego desde su enlace.');return}unsub&&unsub();return{code,p:hash(code+pass)}}
-const put=(path,v)=>Q0=Q0.then(()=>DB.doc(path).set(v)).catch(()=>msg('No se pudo guardar. Necesitás permiso para interactuar en esta página.'));
-const sync=()=>{const{t,say,...s}=G;put('rooms/'+ROOM.code,{p:ROOM.p,s:JSON.stringify(s)});orender(0)};
-async function crear(){const r=await conectar();if(!r)return;ROOM=r;SEEN=0;G=null;const host=AM.mine;await put('rooms/'+r.code,{p:r.p,s:''});await put('moves/'+r.code,{n:0});msg('Sala creada. Esperando al otro jugador…');
- unsub=DB.doc('moves/'+r.code).onSnapshot(sn=>{const d=sn.exists&&sn.data();if(!d||d.p!==r.p||!(d.n>SEEN))return;SEEN=d.n;
-  if(!G){if(!T[d.c])return;G={online:1,n:2,seats:[['Anfitrión',2,0,'🙂','',0],['Invitado',2,0,'😎','',0]],c:[host,d.c],pts:[0,0],ms:1,fin:null};fdeal()}else if(d.a=='next'){if(G.over&&G.fin==null)fdeal()}else fact(1,d.a);sync()},()=>msg('Se cortó la conexión.'))}
-async function unirse(){const r=await conectar();if(!r)return;const c=AM.mine;try{const s=await DB.doc('rooms/'+r.code).get();if(!s.exists||s.data().p!==r.p){msg('Sala o contraseña incorrecta.');return}}catch{msg('No se pudo leer la sala.');return}
- ROOM={...r,n:1,c};await put('moves/'+r.code,{p:r.p,c,n:1,a:'join'});msg('Entraste. Esperando al anfitrión…');
- unsub=DB.doc('rooms/'+r.code).onSnapshot(sn=>{const d=sn.exists&&sn.data();if(!d||!d.s)return;G=JSON.parse(d.s,(k,v)=>typeof v=='string'?v.replace(/[<>"&]/g,''):v);orender(1)},()=>msg('Se cortó la conexión.'))}
-function omove(me,a){if(me){put('moves/'+ROOM.code,{p:ROOM.p,c:ROOM.c,n:++ROOM.n,a})}else{if(a=='next'){if(G.over&&G.fin==null)fdeal()}else fact(0,a);sync()}}
-function salir(){unsub&&unsub();unsub=null;G=null;home('o')}
+const msg=t=>{const e=$('#msg');if(e)e.textContent=t};
 function orender(me){const o=1-me,turn=!G.pend&&G.turn==me&&!G.over;
  app.innerHTML=`${btn('salir()','Salir')}<div class="mesa" style="background:${BG[SH.sel.fondo]}"><p>${F(G.c[0])} ${marca(+G.pts[0])}<br>${F(G.c[1])} ${marca(+G.pts[1])}</p><p>Rival</p><div class="fila">${G.left[o].map(k=>card(G.over?k:null)).join('')}</div><div class="fila">${G.played[o].map(k=>card(k)).join('')}</div><div class="fila">${G.played[me].map(k=>card(k)).join('')}</div><p>Vos</p><div class="fila">${G.left[me].map((k,j)=>turn?btn(`omove(${me},${j})`,card(k),'n'):card(k)).join('')}</div>
  ${fopts(me).map(a=>btn(`omove(${me},'${a}')`,label(a))).join('')}${G.over&&G.fin==null?btn(`omove(${me},'next')`,'Siguiente mano'):''}${G.fin!=null?`<h2>${G.fin==me?'¡Ganaste!':'Perdiste'}</h2>`:''}<p id="msg"></p></div><div class="log">${G.log.slice(-6).join('<br>')}</div>`}
@@ -509,4 +496,4 @@ function shop(){const top=`${btn(CAT?'CAT=null;shop()':'back()','← Volver')}<h
 if(!SH.v2){SH.v2=1;if(SH.sel.mus=='no')SH.sel.mus='cancha';keep()}
 home();
 addEventListener('pointerdown',()=>music(),{once:true});
-</script></body></html>
+</script><script src="js/visuals.js"></script><script src="js/online/config.js"></script><script src="js/online/multiplayer.js"></script></body></html>
