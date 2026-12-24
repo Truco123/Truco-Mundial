@@ -90,6 +90,6 @@ document.head.insertAdjacentHTML('beforeend', `<style>
 #esquina{position:fixed;right:6px;bottom:calc(6px + env(safe-area-inset-bottom,0px));z-index:40;font-size:8px;padding:5px;opacity:.55;box-shadow:none}#esquina:hover{opacity:1}
 #panel{position:fixed;right:6px;bottom:44px;z-index:41;width:min(300px,92vw);max-height:75vh;overflow:auto;background:#14213d;color:#fff;border:3px solid #ffd100;border-radius:10px;padding:10px;font-size:8px}
 </style>`);
-document.body.insertAdjacentHTML('beforeend', '<button id="esquina" onclick="panelExtra()">⚙ v1.0.2</button>');
+document.body.insertAdjacentHTML('beforeend', '<button id="esquina" onclick="panelExtra()">⚙ v1.0.3</button>');
 const invitado = location.hash.match(/^#sala=([A-Z0-9]{8})$/);
 if (invitado) { SALA = invitado[1]; home('o'); }
